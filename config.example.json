@@ -1,0 +1,15 @@
+{
+  "base_url": "https://cloudselfhelp-mobile.eslink.cc",
+  "token": "PUT_YOUR_32_HEX_TOKEN_HERE",
+  "user_no": "YOUR_USER_NO",
+  "meter_no": "YOUR_METER_NO",
+  "meter_type": 17,
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.80 NetType/WIFI Language/zh_CN",
+  "mqtt": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "username": "",
+    "password": "",
+    "client_id_prefix": "gas-cs"
+  }
+}

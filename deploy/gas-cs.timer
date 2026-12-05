@@ -1,0 +1,13 @@
+[Unit]
+Description=Run the Changshu gas poller every 3 hours
+
+[Timer]
+# 燃气数据每天才会变化，3 小时一次足够，也避免过于频繁触发风控
+OnBootSec=3min
+OnUnitActiveSec=3h
+RandomizedDelaySec=300
+Persistent=true
+Unit=gas-cs.service
+
+[Install]
+WantedBy=timers.target

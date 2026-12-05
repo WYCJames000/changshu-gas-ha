@@ -1,0 +1,41 @@
+# 燃气仪表盘卡片示例（需先通过 MQTT Discovery 生成实体）
+# 用法：编辑仪表盘 → 添加卡片 → 手动（YAML）→ 粘贴对应片段
+# 实体 id 由「设备名 + 实体名」生成，请先在开发者工具里搜索「燃气」确认实际 id，
+# 然后把下面几处 sensor.chang_shu_tian_ran_qi_* 替换掉。
+
+# —— 片段 1：概览（余额 / 本月 / 昨日）——
+type: glance
+title: 常熟天然气
+entities:
+  - entity: sensor.chang_shu_tian_ran_qi_ran_qi_yu_e
+    name: 余额
+  - entity: sensor.chang_shu_tian_ran_qi_ben_yue_yong_qi
+    name: 本月
+  - entity: sensor.chang_shu_tian_ran_qi_zuo_ri_yong_qi
+    name: 昨日
+
+---
+
+# —— 片段 2：近 30 天每日用量（数据来自昨日用气实体的 daily_history 属性）——
+type: custom:apexcharts-card
+header:
+  title: 燃气用量（近 30 天）
+  show: true
+graph_span: 30d
+span:
+  end: day
+series:
+  - entity: sensor.chang_shu_tian_ran_qi_zuo_ri_yong_qi
+    name: 每日用气
+    type: column
+    unit: m³
+    color: "#4a90d9"
+    data_generator: |
+      return (entity.attributes.daily_history || [])
+        .slice(-30)
+        .map((x) => [new Date(x.d + "T00:00:00").getTime(), x.v]);
+yaxis:
+  - decimals: 1
+    apex_config:
+      title:
+        text: m³

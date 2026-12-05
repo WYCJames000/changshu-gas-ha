@@ -1,0 +1,50 @@
+name: 问题报告
+description: 取数失败、实体异常、安装或部署问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请确认：已阅读 README 的「故障排查」；**不要**粘贴任何 token、SESSION、表号或完整 HAR。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 运行 python -m gas_cs.cli --version 的输出
+      placeholder: gas-cs 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出问题的环节
+      options:
+        - 取数（接口报错 / 空响应 / 403）
+        - 发布（MQTT 连接失败 / HA 没有实体）
+        - 授权（token 或 SESSION 过期）
+        - 部署（systemd / 定时器）
+        - 文档
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 期望发生什么，实际发生了什么
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志
+      description: 只保留时间、错误类型与接口返回码；删掉凭据、表号、余额等个人信息
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 我确认内容中不含 token、SESSION、表号或完整 HAR
+          required: true
+        - label: 我在家庭宽带（非云服务器/代理）环境下复现
+          required: false

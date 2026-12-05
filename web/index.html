@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常熟天然气 · 本地凭据解析（离线）</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --panel: #171a21;
+    --line: #2a2f3a;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #f87171;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", system-ui, sans-serif;
+    line-height: 1.65;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 28px 0 10px; }
+  p, li { color: var(--text); font-size: 14px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .privacy { border-color: #1f5136; background: #10231a; }
+  .privacy strong { color: var(--ok); }
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    resize: vertical;
+    background: #0c0e12;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+  }
+  button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    font-size: 14px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  button.secondary { background: #2b3039; }
+  button:disabled { opacity: .5; cursor: default; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; width: 34%; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  pre {
+    background: #0c0e12;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .hint { color: var(--muted); font-size: 12px; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .err { color: var(--err); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 0 0 auto; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>常熟天然气 · 本地凭据解析</h1>
+  <p class="sub">把「微营业厅」地址或抓包内容粘进来，在本页解析出 token、表号与用户号，生成配置片段。</p>
+
+  <div class="card privacy">
+    <p><strong>为什么要有这一页：</strong>燃气 token 等同于你账户的登录凭据，有效期约 1 小时。
+    把它复制到聊天窗口、让 AI 助手帮你解析，意味着这枚凭据会离开你的设备、进入模型上下文与上下文日志。</p>
+    <p>本页<strong>不发起任何网络请求</strong>（没有 fetch / XHR / 埋点 / 外部字体），
+    所有解析都在你的浏览器内存里完成，关闭页面即消失。凭据不出内网、不进模型，这是隐私与安全上的刻意设计。</p>
+  </div>
+
+  <div class="card">
+    <label for="input"><strong>粘贴内容</strong></label>
+    <p class="hint">支持三种输入：微营业厅的完整地址（含 token=…）、32 位裸 token、抓包工具导出的 HAR / JSON 片段。</p>
+    <textarea id="input" placeholder="http://cloudselfhelp-mobile.eslink.cc/#/index?token=................&opid=...&#10;或直接粘贴 HAR 的全部文本"></textarea>
+    <div class="row">
+      <button id="parse">解析</button>
+      <button id="clear" class="secondary">清空</button>
+    </div>
+  </div>
+
+  <div id="result" class="card hidden">
+    <h2 style="margin-top:0">解析结果</h2>
+    <table>
+      <tr><th>token</th><td id="r-token" class="ok">—</td></tr>
+      <tr><th>opid</th><td id="r-opid">—</td></tr>
+      <tr><th>用户号 user_no</th><td id="r-user">—</td></tr>
+      <tr><th>表号 meter_no</th><td id="r-meter">—</td></tr>
+      <tr><th>表类型 meter_type</th><td id="r-type">—</td></tr>
+      <tr><th>识别来源</th><td id="r-via">—</td></tr>
+    </table>
+    <p class="hint" id="r-note"></p>
+    <div class="row">
+      <button id="toggle" class="secondary">显示完整 token</button>
+      <button id="copy" class="secondary">复制配置片段</button>
+    </div>
+    <h2>config.json 片段</h2>
+    <pre id="r-config">—</pre>
+  </div>
+
+  <h2>三种提交凭据的方式</h2>
+  <div class="card">
+    <table>
+      <tr><th>方式</th><th>凭据经过哪里</th><th>适用场景</th></tr>
+      <tr>
+        <td>本页离线解析</td>
+        <td>只在这台设备的浏览器内存中</td>
+        <td>你希望凭据完全不离开自己的设备，也不想让它出现在任何对话或日志里</td>
+      </tr>
+      <tr>
+        <td>局域网回传表单（gas-auth）</td>
+        <td>同一内网的 HTTP 请求，落到你自己的机器</td>
+        <td>手机在微信里重新授权后，需要把地址送回内网主机；可在手机上直接操作</td>
+      </tr>
+      <tr>
+        <td>把地址粘贴给 AI 助手</td>
+        <td>会进入聊天记录与模型上下文</td>
+        <td>临时排查接口问题时，且你接受这枚 1 小时凭据暴露在对话中</td>
+      </tr>
+    </table>
+    <p class="hint">三个渠道互不依赖：本页是纯静态文件，直接用浏览器打开即可，不需要运行 gas-auth。</p>
+  </div>
+
+  <h2>安全提醒</h2>
+  <ul>
+    <li>解析结果只用于本机 config.json，不要把 token 再转发给任何人。</li>
+    <li>本页不写入 localStorage、不设置 cookie；刷新或关闭即清空。</li>
+    <li>请在家庭宽带内使用。平台按出口 IP 拦截，云服务器与代理环境通常直接返回 403。</li>
+  </ul>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TOKEN_RE = /token=([0-9a-fA-F]{32})/;
+  var TOKEN_ONLY_RE = /^[0-9a-fA-F]{32}$/;
+  var OPID_RE = /opid=([A-Za-z0-9_-]{10,})/;
+
+  var state = { token: "", opid: "", user_no: "", meter_no: "", meter_type: "", via: "", revealed: false };
+
+  function collect(node, out, depth) {
+    if (!node || typeof node !== "object" || depth > 40) return;
+    if (Array.isArray(node)) {
+      for (var i = 0; i < node.length; i += 1) collect(node[i], out, depth + 1);
+      return;
+    }
+    Object.keys(node).forEach(function (key) {
+      var value = node[key];
+      var lower = key.toLowerCase();
+      if (typeof value === "string") {
+        if (lower === "token" && TOKEN_ONLY_RE.test(value)) out.token = out.token || value;
+        else if (lower === "opid" && value.length >= 10) out.opid = out.opid || value;
+        else if (lower === "userno" && value) out.user_no = out.user_no || value;
+        else if (lower === "meterno" && value) out.meter_no = out.meter_no || value;
+        else if (lower === "metertype" && value) out.meter_type = out.meter_type || value;
+        var found = value.match(TOKEN_RE);
+        if (found) out.token = out.token || found[1];
+      } else if (value && typeof value === "object") {
+        collect(value, out, depth + 1);
+      }
+    });
+  }
+
+  function parse(text) {
+    var out = { token: "", opid: "", user_no: "", meter_no: "", meter_type: "", via: "" };
+    var trimmed = (text || "").trim();
+    if (!trimmed) return out;
+    var match = trimmed.match(TOKEN_RE);
+    if (match) { out.token = match[1]; out.via = "地址或文本中的 token 参数"; }
+    else if (TOKEN_ONLY_RE.test(trimmed)) { out.token = trimmed; out.via = "32 位裸 token"; }
+    var opid = trimmed.match(OPID_RE);
+    if (opid) out.opid = opid[1];
+    try {
+      var obj = JSON.parse(trimmed);
+      collect(obj, out, 0);
+      if (!out.via) out.via = "HAR / JSON 结构";
+    } catch (err) { /* 不是 JSON，按文本处理 */ }
+    return out;
+  }
+
+  function mask(value) {
+    if (!value) return "—";
+    if (value.length <= 12) return value;
+    return value.slice(0, 6) + "…" + value.slice(-4) + "（长度 " + value.length + "）";
+  }
+
+  function configSnippet() {
+    var data = {
+      base_url: "https://cloudselfhelp-mobile.eslink.cc",
+      token: state.token || "PUT_YOUR_32_HEX_TOKEN_HERE",
+      user_no: state.user_no || "YOUR_USER_NO",
+      meter_no: state.meter_no || "YOUR_METER_NO",
+      meter_type: state.meter_type ? Number(state.meter_type) : 17,
+      user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.80 NetType/WIFI Language/zh_CN",
+      mqtt: { host: "127.0.0.1", port: 1883, username: "", password: "", client_id_prefix: "gas-cs" }
+    };
+    return JSON.stringify(data, null, 2);
+  }
+
+  function render() {
+    var result = document.getElementById("result");
+    result.classList.remove("hidden");
+    document.getElementById("r-token").textContent = state.revealed ? (state.token || "—") : mask(state.token);
+    document.getElementById("r-opid").textContent = state.opid ? mask(state.opid) : "—";
+    document.getElementById("r-user").textContent = state.user_no || "—";
+    document.getElementById("r-meter").textContent = state.meter_no || "—";
+    document.getElementById("r-type").textContent = state.meter_type || "—";
+    document.getElementById("r-via").textContent = state.via || "未识别";
+    document.getElementById("r-config").textContent = configSnippet();
+    document.getElementById("toggle").textContent = state.revealed ? "隐藏完整 token" : "显示完整 token";
+
+    var notes = [];
+    if (!state.token) notes.push("没有识别到 32 位 token：请确认复制的是「微营业厅」页面地址，而不是重新打开后的旧链接。");
+    if (!state.user_no) notes.push("缺少 user_no：可在 HAR 中搜索 userNo，或到缴费记录页的请求里找。");
+    if (!state.meter_no) notes.push("缺少 meter_no：可在 HAR 中搜索 meterNo。");
+    document.getElementById("r-note").textContent = notes.join(" ");
+  }
+
+  document.getElementById("parse").addEventListener("click", function () {
+    state = parse(document.getElementById("input").value);
+    state.revealed = false;
+    render();
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    document.getElementById("input").value = "";
+    document.getElementById("result").classList.add("hidden");
+    state = { token: "", opid: "", user_no: "", meter_no: "", meter_type: "", via: "", revealed: false };
+  });
+
+  document.getElementById("toggle").addEventListener("click", function () {
+    state.revealed = !state.revealed;
+    render();
+  });
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = document.getElementById("r-config").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        document.getElementById("copy").textContent = "已复制";
+        setTimeout(function () { document.getElementById("copy").textContent = "复制配置片段"; }, 1500);
+      });
+    } else {
+      document.getElementById("copy").textContent = "请手动选择上方文本复制";
+    }
+  });
+})();
+</script>
+</body>
+</html>

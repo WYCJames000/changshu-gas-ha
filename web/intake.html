@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>燃气授权导入</title>
+<style>
+  :root { color-scheme: dark; --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8eaed; --muted:#9aa0a6; --ok:#34d399; --err:#f87171; --accent:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:22px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC",system-ui,sans-serif; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; }
+  h1 { font-size:19px; margin:0 0 10px; }
+  .muted { color:var(--muted); font-size:13px; }
+  textarea { width:100%; height:120px; background:#0c0e12; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  button { margin-top:12px; width:100%; padding:13px; font-size:16px; border:0; border-radius:10px; background:var(--accent); color:#fff; }
+  .ok { color:var(--ok); } .err { color:var(--err); }
+  pre { white-space:pre-wrap; word-break:break-all; font-size:11px; color:var(--muted); }
+  a { color:#93c5fd; }
+</style>
+</head>
+<body>
+<main>
+  <h1>燃气授权导入</h1>
+  <p class="muted">把「微营业厅」里复制到的整条地址粘进来。凭据只提交给这台机器，校验通过才写入配置；
+    校验失败不会改动任何文件。</p>
+  <textarea id="t" placeholder="http://cloudselfhelp-mobile.eslink.cc/#/index?token=..."></textarea>
+  <button id="b">提交并导入</button>
+  <div id="m" class="muted"></div>
+  <pre id="d"></pre>
+  <p class="muted">如果只想在自己的浏览器里解析、根本不经过这个服务，请打开
+    <a href="/index.html">离线解析页</a>。</p>
+</main>
+<script>
+document.getElementById("b").addEventListener("click", function () {
+  var input = document.getElementById("t").value.trim();
+  var message = document.getElementById("m");
+  var diag = document.getElementById("d");
+  if (!input) { message.textContent = "先把地址粘进来"; return; }
+  message.className = "muted";
+  message.textContent = "正在校验…";
+  diag.textContent = "";
+  fetch("/api/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: input })
+  }).then(function (response) {
+    return response.json().catch(function () { return { ok: false, error: "响应不是 JSON" }; });
+  }).then(function (data) {
+    message.className = data.ok ? "muted ok" : "muted err";
+    message.textContent = data.ok
+      ? ("导入成功，当前余额 " + (data.money == null ? "—" : data.money) + " 元。可以关闭此页。")
+      : ("未导入：" + (data.error || "未知错误") + "（配置未被改动）");
+    diag.textContent = data.diag ? ("诊断：" + data.diag) : "";
+  }).catch(function (error) {
+    message.className = "muted err";
+    message.textContent = "提交失败：" + error;
+  });
+});
+</script>
+</body>
+</html>

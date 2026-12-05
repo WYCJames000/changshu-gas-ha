@@ -1,0 +1,12 @@
+# 凭据与运行时产物
+config.json
+config.json.tmp
+*.har
+logs/
+last_good.json
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store

@@ -1,0 +1,12 @@
+[Unit]
+Description=Changshu gas usage poller (one shot)
+Documentation=https://github.com/WYCJames000/changshu-gas-ha
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/gas-cs
+Environment=PYTHONPATH=%h/gas-cs/src
+ExecStart=/usr/bin/python3 -m gas_cs.cli --config %h/gas-cs/config.json
+# 失败时保留上次发布的数据，并把 stale 标记发出去；退出码非 0 便于外部告警
+TimeoutStartSec=180

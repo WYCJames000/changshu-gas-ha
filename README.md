@@ -9,6 +9,10 @@
 
 # 常熟天然气用气量 → Home Assistant
 
+<p align="center">
+  <img src="docs/images/changshu-gas-mark.png" alt="常熟市天然气有限公司标志" height="56">
+</p>
+
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-MQTT%20Discovery-41BDF5?logo=homeassistant&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -374,6 +378,15 @@ python -m compileall -q src
 ```
 
 测试全部离线：网络与 MQTT 都通过注入的假传输层模拟，不访问真实接口、不连接 Broker。
+
+## 商标与图片来源
+
+README 顶部的图形标记来自常熟市天然气有限公司官网 <https://www.cstrq.cn/>（`Resource/cn/images/top_logo.png`，
+2026-12-05 获取），仅用于标识数据来源；裁切只去掉右侧文字，未改变图形与配色。
+
+该标志与公司名称是权利人的商标/资产，**不随本仓库的 MIT 许可证授权**。本项目为个人非官方项目，
+与常熟市天然气有限公司无隶属、合作或授权关系，请勿据此认为存在官方背书。来源与使用边界详见
+[docs/images/README.md](docs/images/README.md)。
 
 ## 免责声明
 

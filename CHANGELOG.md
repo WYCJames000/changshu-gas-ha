@@ -21,4 +21,4 @@
 - `web/index.html`：离线解析页，在浏览器本地从地址、HAR 或响应片段中提取
   token / opid / 表号，不上传、不联网。
 - MQTT 自动发现：余额、昨日用气、本月用气、累计用气四个实体。
-- `deploy/`：systemd 单元与 nginx 反代示例；`docs/`：接口观察、部署与设计说明。
+- `deploy/`：systemd 单元与 nginx 反代示例（另含 README 图标来源说明）；`docs/`：接口观察、部署与设计说明。

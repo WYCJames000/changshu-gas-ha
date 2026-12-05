@@ -5,7 +5,7 @@
 
 ## 1. 准备
 
-- Linux 主机（NAS、树莓派、小主机均可），Python 3.9+
+- Linux 主机（NAS、树莓派、小主机均可），Python 3.10+
 - 一个 MQTT Broker，并已在 Home Assistant 中配置 MQTT 集成
 - 家庭宽带网络（平台按出口 IP 拦截，云服务器通常 403）
 

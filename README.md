@@ -9,7 +9,7 @@
 
 # 常熟天然气用气量 → Home Assistant
 
-![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-MQTT%20Discovery-41BDF5?logo=homeassistant&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![CI](https://github.com/WYCJames000/changshu-gas-ha/actions/workflows/ci.yml/badge.svg)](https://github.com/WYCJames000/changshu-gas-ha/actions/workflows/ci.yml)
@@ -118,7 +118,7 @@ token 等同于你燃气账户的登录凭据。把它复制进聊天窗口让 A
 
 ### 1. 环境要求
 
-- Python 3.9 及以上（只用标准库）
+- Python 3.10 及以上（只用标准库）
 - 一个 MQTT Broker（例如 Mosquitto），并已在 Home Assistant 中配置 MQTT 集成
 - 家庭宽带网络
 
